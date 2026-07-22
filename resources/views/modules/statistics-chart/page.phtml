@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+
+/**
+ * @var array<string,string> $tabs
+ * @var string               $title
+ */
+
+?>
+
+<h2 class="wt-page-title">
+    <?= $title ?>
+</h2>
+
+<div class="wt-page-content wt-chart wt-statistics-chart" id="statistics-tabs">
+    <ul class="nav nav-tabs" role="tablist">
+        <?php foreach ($tabs as $label => $url) : ?>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link" href="#tab-<?= e(md5($url)) ?>" data-bs-toggle="tab" data-wt-href="<?= e($url) ?>" role="tab">
+                    <?= $label ?>
+                </a>
+            </li>
+        <?php endforeach ?>
+    </ul>
+
+    <div class="tab-content">
+        <?php foreach ($tabs as $url) : ?>
+            <div class="tab-pane fade" role="tabpanel" id="tab-<?= e(md5($url)) ?>">
+                <?= view('icons/spinner') ?>
+            </div>
+        <?php endforeach ?>
+    </div>
+</div>
+
+

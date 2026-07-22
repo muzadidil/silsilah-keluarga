@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Date;
+use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Illuminate\Support\Collection;
+
+/**
+ * @var int                                                                                       $id
+ * @var int                                                                                       $limit_high
+ * @var int                                                                                       $limit_low
+ * @var Collection<int,object{individual:Individual,yahrzeit_date:Date,fact_date:Date,fact:Fact}> $yahrzeits
+ */
+
+?>
+
+<?php foreach ($yahrzeits as $n => $yahrzeit) : ?>
+    <?php if ($n === $limit_low && $yahrzeits->count() > $limit_high) : ?>
+        <div>
+            <button class="btn btn-sm btn-secondary" type="button" data-wt-show-more-button data-wt-show-more-block="#block-<?= e($id) ?>">
+                <?= view('icons/add') ?>
+                <?= /* I18N: button label */ I18N::translate('show more') ?>
+            </button>
+        </div>
+    <?php endif ?>
+
+    <div class="<?= $n >= $limit_low && $yahrzeits->count() > $limit_high ? 'd-none' : '' ?>">
+        <a href="<?= e($yahrzeit->individual->url()) ?>" class="list_item">
+            <?= $yahrzeit->individual->fullName() ?>
+        </a>
+        <small><?= view('icons/sex', ['sex' => $yahrzeit->individual->sex()]) ?></small>
+        <div class="indent">
+            <?= $yahrzeit->fact->date()->display($yahrzeit->individual->tree()) ?>,
+            <?= $yahrzeit->yahrzeit_date->display($yahrzeit->individual->tree()) ?>,
+            <?= I18N::translate('%s year anniversary', I18N::number($yahrzeit->fact->anniv)) ?>
+        </div>
+    </div>
+<?php endforeach ?>

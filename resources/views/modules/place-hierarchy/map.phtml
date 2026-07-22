@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @var array<mixed> $data
+ * @var object       $leaflet_config
+ */
+
+?>
+
+<div
+    class="row gchart wt-place-hierarchy-wrapper wt-fullscreen-container"
+    data-wt-place-hierarchy-map
+    data-wt-leaflet-config="<?= e(json_encode($leaflet_config, JSON_THROW_ON_ERROR)) ?>"
+    data-wt-map-markers="<?= e(json_encode($data['markers'], JSON_THROW_ON_ERROR)) ?>"
+    data-wt-map-bounds="<?= e(json_encode($data['bounds'], JSON_THROW_ON_ERROR)) ?>"
+    data-wt-map-sidebar="<?= e($data['sidebar']) ?>"
+>
+    <div id="wt-map" class="col-sm-9 wt-map" data-wt-map-canvas dir="ltr"><?= view('icons/spinner') ?></div>
+    <ul class="col-sm-3 wt-map-sidebar wt-page-options-value list-unstyled px-md-1 mb-0" data-wt-map-sidebar></ul>
+</div>
+

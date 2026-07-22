@@ -1,0 +1,86 @@
+<?php
+
+/**
+ * webtrees: online genealogy
+ * Copyright (C) 2026 webtrees development team
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+declare(strict_types=1);
+
+namespace Fisharebest\Webtrees\Module;
+
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * Interface ModuleInterface - Classes and libraries for module system
+ */
+interface ModuleInterface
+{
+    /**
+     * Early initialisation.  Called before most of the middleware.
+     */
+    public function boot(): void;
+
+    /**
+     * A unique internal name for this module (based on the installation folder).
+     */
+    public function setName(string $name): void;
+
+    /**
+     * A unique internal name for this module (based on the installation folder).
+     */
+    public function name(): string;
+
+    /**
+     * Has the module been disabled in the control panel?
+     */
+    public function setEnabled(bool $enabled): self;
+
+    /**
+     * Has the module been disabled in the control panel?
+     */
+    public function isEnabled(): bool;
+
+    public function isEnabledByDefault(): bool;
+
+    public function title(): string;
+
+    public function description(): string;
+
+    /**
+     * Get the current access level for a module
+     *
+     * @template T of ModuleInterface
+     *
+     * @param class-string<T> $interface
+     */
+    public function accessLevel(Tree $tree, string $interface): int;
+
+    /**
+     * Get a module setting. Return a default if the setting is not set.
+     */
+    public function getPreference(string $setting_name, string $default = ''): string;
+
+    /**
+     * Set a module setting.
+     *
+     * Since module settings are NOT NULL, setting a value to NULL will cause
+     * it to be deleted.
+     */
+    public function setPreference(string $setting_name, string $setting_value): void;
+
+    /**
+     * Where does this module store its resources
+     */
+    public function resourcesFolder(): string;
+}

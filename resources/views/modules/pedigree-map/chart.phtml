@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var array<mixed> $data
+ * @var object       $leaflet_config
+ */
+?>
+
+<div
+    class="row my-4 gchart wt-pedigree-map-wrapper wt-fullscreen-container"
+    data-wt-pedigree-map
+    data-wt-leaflet-config="<?= e(json_encode($leaflet_config, JSON_THROW_ON_ERROR)) ?>"
+    data-wt-map-data="<?= e(json_encode($data, JSON_THROW_ON_ERROR)) ?>"
+    data-wt-nothing-to-show="<?= e(I18N::translate('Nothing to show')) ?>"
+>
+    <div id="wt-map" class="col-sm-9 wt-map" data-wt-map-canvas dir="ltr"></div>
+    <ul class="col-sm-3 wt-map-sidebar wt-page-options-value list-unstyled px-1 mb-0" data-wt-map-sidebar></ul>
+</div>
+

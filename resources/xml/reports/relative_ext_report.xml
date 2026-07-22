@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report>
+  <Title>
+    <var var="I18N::translate('Related individuals')"/>
+  </Title>
+  <Description>
+    <var var="I18N::translate('A report of the individuals that are closely related to an individual.')"/>
+  </Description>
+  <Input name="pid" lookup="INDI" type="text">
+    <var var="I18N::translate('Individual')"/>
+  </Input>
+  <Input name="relatives" type="select" options="child-family=&gt;I18N::translate('Parents and siblings')|spouse-family=&gt;I18N::translate('Spouses and children')|direct-ancestors=&gt;I18N::translate('Direct line ancestors')|ancestors=&gt;I18N::translate('Direct line ancestors and their families')|descendants=&gt;I18N::translate('Descendants')|all=&gt;I18N::translate('All')">
+    <var var="I18N::translate('Choose relatives')"/>
+  </Input>
+  <Input name="sortby" type="select" default="BIRT:DATE" options="NAME=&gt;I18N::translate('sort by name')|BIRT:DATE=&gt;I18N::translate('sort by date of birth')|DEAT:DATE=&gt;I18N::translate('sort by date of death')">
+    <var var="I18N::translate('Sort order')"/>
+  </Input>
+  <Input name="pageSize" type="select" options="A4=&gt;I18N::translateContext('paper size','A4')|A3=&gt;I18N::translateContext('paper size', 'A3')|US-Letter=&gt;I18N::translateContext('paper size','Letter')|US-Tabloid=&gt;I18N::translateContext('paper size','Tabloid')">
+    <var var="I18N::translate('Page size')"/>
+  </Input>
+
+  <Style name="footer" size="8" style="i"/>
+  <Style name="header" size="16" style="b"/>
+  <Style name="label" size="10" style="b"/>
+  <Style name="mini" size="8"/>
+  <Style name="minibold" size="8" style="b"/>
+  <Style name="text" size="9"/>
+
+  <Doc pageSize="$pageSize" orientation="landscape" topmargin="62">
+    <SetVar name="row_height" value="14"/>
+    <SetVar name="detail_row_height" value="10"/>
+    <SetVar name="name_column" value="$PAGE_WIDTH * 0.22"/>
+    <SetVar name="birth_column" value="$PAGE_WIDTH * 0.17"/>
+    <SetVar name="death_column" value="$PAGE_WIDTH * 0.17"/>
+    <SetVar name="father_column" value="$PAGE_WIDTH * 0.22"/>
+    <SetVar name="mother_column" value="$PAGE_WIDTH * 0.22"/>
+
+    <SetVar name="detail_indent" value="$PAGE_WIDTH * 0.05"/>
+    <SetVar name="spouse_column" value="$PAGE_WIDTH * 0.45"/>
+    <SetVar name="children_label_column" value="$PAGE_WIDTH * 0.08"/>
+    <SetVar name="children_column" value="$PAGE_WIDTH * 0.42"/>
+    <if condition="$relatives=='child-family'">
+      <SetVar name="explain" value="I18N::translate('Parents and siblings')"/>
+    </if>
+    <if condition="$relatives=='spouse-family'">
+      <SetVar name="explain" value="I18N::translate('Spouses and children')"/>
+    </if>
+    <if condition="$relatives=='direct-ancestors'">
+      <SetVar name="explain" value="I18N::translate('Direct line ancestors')"/>
+    </if>
+    <if condition="$relatives=='ancestors'">
+      <SetVar name="explain" value="I18N::translate('Direct line ancestors and their families')"/>
+    </if>
+    <if condition="$relatives=='descendants'">
+      <SetVar name="explain" value="I18N::translate('Descendants')"/>
+    </if>
+    <if condition="$relatives=='all'">
+      <SetVar name="explain" value="I18N::translate('All')"/>
+    </if>
+
+    <Header>
+      <Cell style="header" height="30" align="center" newline="1"><GetPersonName id="$pid"/> — <var var="$explain"/>
+      </Cell>
+      <Cell border="1" height="$row_height" style="label" width="$name_column">
+        <var var="I18N::translate('Name')"/>
+      </Cell>
+      <Cell border="1" height="$row_height" style="label" width="$birth_column">
+        <var var="I18N::translate('Birth')"/>
+      </Cell>
+      <Cell border="1" height="$row_height" style="label" width="$death_column">
+        <var var="I18N::translate('Death')"/>
+      </Cell>
+      <Cell border="1" height="$row_height" style="label" width="$father_column">
+        <var var="I18N::translate('Father')"/>
+      </Cell>
+      <Cell border="1" height="$row_height" style="label" width="$mother_column" newline="1">
+        <var var="I18N::translate('Mother')"/>
+      </Cell>
+    </Header>
+    <Body>
+      <Relatives id="$pid" group="$relatives" sortby="$sortby">
+        <SetVar name="sex" value="@SEX"/>
+        <SetVar name="curpid" value="@ID"/>
+        <!-- 1. Block -->
+        <TextBox height="$row_height" width="$name_column">
+          <Text style="label">
+            <GetPersonName/>
+          </Text>
+        </TextBox>
+        <TextBox height="$row_height" width="$birth_column">
+          <Text style="text">
+            <GedcomValue tag="BIRT:DATE"/>
+            <br/>
+          </Text>
+          <Text style="mini">
+            <GedcomValue tag="BIRT:PLAC"/>
+          </Text>
+        </TextBox>
+        <TextBox height="$row_height" width="$death_column">
+          <Text style="text">
+            <GedcomValue tag="DEAT:DATE"/>
+            <br/>
+          </Text>
+          <Text style="mini">
+            <GedcomValue tag="DEAT:PLAC"/>
+          </Text>
+        </TextBox>
+        <!-- If FAMC is empty all lines will be ignored. So, don't place any newline break in here -->
+        <Gedcom id="@FAMC">
+          <TextBox height="$row_height" width="$father_column">
+            <Gedcom id="@HUSB">
+              <Text style="text">
+                <GetPersonName/>
+              </Text>
+            </Gedcom>
+          </TextBox>
+          <TextBox height="$row_height" newline="1" width="$mother_column">
+            <Gedcom id="@WIFE">
+              <Text style="text">
+                <GetPersonName/>
+              </Text>
+            </Gedcom>
+          </TextBox>
+        </Gedcom>
+        <!-- one way or the other, we need a new line -->
+        <if condition="@FAMC==''">
+          <TextBox height="2" newline="1"/>
+        </if>
+        <RepeatTag tag="FAMS">
+          <Gedcom id="@FAMS">
+            <!-- find spouse: the other person in this family -->
+            <SetVar name="spid" value=""/>
+            <if condition="@WIFE == $curpid">
+              <SetVar name="spid" value="@HUSB"/>
+            </if>
+            <if condition="@HUSB == $curpid">
+              <SetVar name="spid" value="@WIFE"/>
+            </if>
+            <TextBox height="$detail_row_height" left="$detail_indent" width="$spouse_column">
+              <Gedcom id="$spid">
+                <if condition="@SEX=='M'">
+                  <Text style="minibold"><var var="I18N::translate('Husband')"/>: </Text>
+                </if>
+                <if condition="@SEX=='F'">
+                  <Text style="minibold"><var var="I18N::translate('Wife')"/>: </Text>
+                </if>
+                <if condition="@SEX!='M' and @SEX!='F'">
+                  <Text style="minibold"><var var="I18N::translate('Spouse')"/>: </Text>
+                </if>
+                <Text style="mini">
+                  <GetPersonName/>
+                </Text>
+              </Gedcom>
+              <Text style="mini"> <GedcomValue tag="MARR:DATE"/></Text>
+            </TextBox>
+            <TextBox height="$detail_row_height" width="$children_label_column">
+              <Text style="minibold"><var var="I18N::translate('Children')"/>:</Text>
+            </TextBox>
+            <TextBox height="$detail_row_height" newline="1" width="$children_column">
+              <SetVar name="morechildren" value="0"/>
+              <RepeatTag tag="CHIL">
+                <Gedcom id="@CHIL">
+                  <Text style="mini">
+                    <!-- Print this only when more than one child exist -->
+                    <if condition="$morechildren==1">, </if>
+                    <GetPersonName/>
+                  </Text>
+                  <SetVar name="morechildren" value="1"/>
+                </Gedcom>
+              </RepeatTag>
+            </TextBox>
+          </Gedcom>
+        </RepeatTag>
+        <!-- keep distance between line -->
+        <TextBox height="2" newline="1" padding="0"/>
+        <Line/>
+        <TextBox height="2" newline="1" padding="0"/>
+      </Relatives>
+      <Cell align="rightrtl" height="24" newline="1" style="label"><br/><var var="I18N::translate('Total individuals')"/>: <ListTotal/></Cell>
+    </Body>
+    <Footer>
+      <WebtreesLogo/>
+      <Cell align="rightrtl" newline="1" style="footer">
+        <var var="I18N::translate('Page')"/> <PageNum/> <var var="I18N::translate('of')"/> <TotalPages/>
+      </Cell>
+    </Footer>
+  </Doc>
+</Report>
